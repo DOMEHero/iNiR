@@ -260,7 +260,7 @@ Singleton {
                 return
             }
             backdropShadowSyncProcess.command = [
-                Directories.accelPath,
+                Directories.niriAccel,
                 "niri-config",
                 "sync-backdrop-overview-shadow",
                 root.backdropOnlyShadowOverrideWanted ? "on" : "off"

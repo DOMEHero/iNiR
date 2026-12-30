@@ -25,6 +25,9 @@ Singleton {
     readonly property string genericData: StandardPaths.standardLocations(StandardPaths.GenericDataLocation)[0]
     readonly property string homePath: FileUtils.trimFileProtocol(home)
     readonly property string configPath: FileUtils.trimFileProtocol(config)
+    readonly property string niriConfig: Quickshell.env("NIRI_CONFIG") || configPath + "/niri/config.kdl"
+    readonly property string niriDir: niriConfig.slice(0, niriConfig.lastIndexOf("/") + 1) || "./"
+    readonly property string niriAccel: scriptsPath + "/lib/accel-run"
     readonly property string statePath: FileUtils.trimFileProtocol(state)
     readonly property string cachePath: FileUtils.trimFileProtocol(cache)
     readonly property string genericCachePath: FileUtils.trimFileProtocol(genericCache)

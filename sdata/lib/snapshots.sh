@@ -8,11 +8,16 @@ SNAPSHOTS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/snapshots"
 MAX_SNAPSHOTS=10
 INIR_CONFIG_DIR="${DOTS_CORE_CONFDIR:-${XDG_CONFIG_HOME}/illogical-impulse}"
 
+# Native snapshots take the config root as an explicit argument.
+inir_snapshot_cli() {
+    inir_native_cli "$1" "$2" "$3" "$XDG_CONFIG_HOME" "${@:4}"
+}
+
 # Paths to snapshot
 SNAPSHOT_PATHS=(
     "${XDG_CONFIG_HOME}/quickshell/inir"
     "${INIR_CONFIG_DIR}/config.json"
-    "${XDG_CONFIG_HOME}/niri/config.kdl"
+    "${INIR_NIRI_FILE}"
     "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/desktop-items.json"
 )
 
@@ -28,7 +33,7 @@ create_snapshot() {
     version_before="$(get_installed_version 2>/dev/null || echo unknown)"
     [[ "$commit_before" =~ ^([a-fA-F0-9]{7,64}|unknown)$ ]] || return 1
     cli="$(inir_cli_binary_path 2>/dev/null)" || cli=""
-    inir_native_cli snapshot create "$SNAPSHOTS_DIR" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+    inir_with_niri_config inir_snapshot_cli snapshot create "$SNAPSHOTS_DIR" "$INIR_CONFIG_DIR" \
         "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
         "${INIR_SNAPSHOT_CLI_BEFORE:-$cli}" "${HUB_PREPARED_REGISTRY:-}" \
         "$commit_before" "$version_before" "$reason" "$description" "$commit_after" "$MAX_SNAPSHOTS"
@@ -82,7 +87,7 @@ restore_snapshot() {
         if [[ "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
             cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir"
         fi
-        inir_native_cli "$action" "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+        inir_with_niri_config inir_snapshot_cli "$action" "$SNAPSHOTS_DIR" "$snapshot_id" "$INIR_CONFIG_DIR" \
             "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
             "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$expect" "$auto" "$cli_dest"
         return
@@ -208,12 +213,12 @@ restore_snapshot() {
     # Restore niri config
     if [[ -f "${snapshot_dir}/niri-config.kdl" ]]; then
         log_info "Restoring niri config..."
-        mkdir -p "$XDG_CONFIG_HOME/niri" || return 1
-        cp "${snapshot_dir}/niri-config.kdl" "${XDG_CONFIG_HOME}/niri/config.kdl" || return 1
+        mkdir -p "$INIR_NIRI_DIR" || return 1
+        cp "${snapshot_dir}/niri-config.kdl" "${INIR_NIRI_FILE}" || return 1
     fi
     if [[ -d "${snapshot_dir}/niri-config.d" ]]; then
-        mkdir -p "${XDG_CONFIG_HOME}/niri/config.d"
-        rsync -a --delete "${snapshot_dir}/niri-config.d/" "${XDG_CONFIG_HOME}/niri/config.d/" || return 1
+        mkdir -p "$INIR_NIRI_DIR/config.d"
+        rsync -a --delete "${snapshot_dir}/niri-config.d/" "$INIR_NIRI_DIR/config.d/" || return 1
     fi
     
     prebuilt_restore_links "${snapshot_dir}/prebuilt-links" || return 1

@@ -3,6 +3,9 @@
 
 # shellcheck shell=bash
 
+INIR_NIRI_FILE="${NIRI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl}"
+INIR_NIRI_DIR="$(dirname -- "$INIR_NIRI_FILE")"
+
 if [[ -f "${BASH_SOURCE[0]%/*}/cli-binary.sh" ]]; then
   source "${BASH_SOURCE[0]%/*}/cli-binary.sh"
 fi
@@ -174,9 +177,9 @@ kde_platform_theme_present() {
 # repair_qt_platform_theme: a Niri config setup left on the qt6ct fallback (no plasma-integration then) takes KDE's
 # theme once it is there, as a fresh install would; never the other way. Sets INIR_QT_THEME_REPAIRED.
 repair_qt_platform_theme() {
-  local niri="${XDG_CONFIG_HOME:-$HOME/.config}/niri" f
+  local niri="$INIR_NIRI_DIR" f
   INIR_QT_THEME_REPAIRED=0
-  for f in "$niri/config.d/40-environment.kdl" "$niri/config.kdl"; do
+  for f in "$niri/config.d/40-environment.kdl" "$INIR_NIRI_FILE"; do
     [[ -f "$f" ]] && ! nix_managed "$f" && grep -q 'QT_QPA_PLATFORMTHEME "qt6ct"' "$f" || continue
     kde_platform_theme_present || return 0
     sed -i 's/QT_QPA_PLATFORMTHEME "qt6ct"/QT_QPA_PLATFORMTHEME "kde"/' "$f" || return 1
@@ -205,12 +208,12 @@ repair_java_awt_environment() {
   INIR_JAVA_ENV_REPAIRED=0
 
   # Niri: the file the launcher reads the environment from (_niri_app_environment_file, scripts/inir)
-  f="$cfg/niri/config.d/40-environment.kdl"
-  if [[ ! -f "$f" ]] || { [[ -f "$cfg/niri/config.kdl" ]] \
-      && ! grep -Eq '^[[:space:]]*include[[:space:]]+"config\.d/40-environment\.kdl"[[:space:]]*(//.*)?$' "$cfg/niri/config.kdl"; }; then
-    f="$cfg/niri/config.kdl"
+  f="$INIR_NIRI_DIR/config.d/40-environment.kdl"
+  if [[ ! -f "$f" ]] || { [[ -f "$INIR_NIRI_FILE" ]] \
+      && ! grep -Eq '^[[:space:]]*include[[:space:]]+"config\.d/40-environment\.kdl"[[:space:]]*(//.*)?$' "$INIR_NIRI_FILE"; }; then
+    f="$INIR_NIRI_FILE"
   fi
-  if [[ -f "$f" ]] && ! nix_managed "$f" && ! grep -qs "$name" "$cfg/niri/config.kdl" "$cfg/niri"/config.d/*.kdl; then
+  if [[ -f "$f" ]] && ! nix_managed "$f" && ! grep -qs "$name" "$INIR_NIRI_FILE" "$INIR_NIRI_DIR"/config.d/*.kdl; then
     rc=0
     awk_in_place "$f" -v c="    // $why" -v v="    $name \"1\"" '
       { print }
@@ -295,7 +298,7 @@ repair_legacy_niri_shell_startup() {
 # (only on the first update off v2, while its migrations.json is still there) the clock faded at Dimming 70.
 repair_v2_leftovers() {
   INIR_V2_LEFTOVERS_REPAIRED=0
-  local niri="${XDG_CONFIG_HOME:-$HOME/.config}/niri" conf state file rules line tmp accel dest shell
+  local niri="$INIR_NIRI_DIR" conf state file rules line tmp accel dest shell
   # `inir completions install` linked into scripts/completions, which left the base: the binary writes its own.
   for dest in "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/inir" \
       "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions/_inir" \
@@ -331,7 +334,7 @@ repair_v2_leftovers() {
   done
 
   rules="$niri/config.d/30-window-rules.kdl"
-  if [[ -f "$rules" ]] && ! grep -Eqs '^[[:space:]]*draw-border-with-background[[:space:]]' "$niri/config.kdl" "$niri"/config.d/*.kdl; then
+  if [[ -f "$rules" ]] && ! grep -Eqs '^[[:space:]]*draw-border-with-background[[:space:]]' "$INIR_NIRI_FILE" "$niri"/config.d/*.kdl; then
     # the first window-rule with no match or exclude: the one every window takes
     line="$(awk '
       /^[[:space:]]*\/\// { next }

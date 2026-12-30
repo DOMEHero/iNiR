@@ -2543,12 +2543,12 @@ run_update() {
         fi
     fi
 
-    local niri_config="${XDG_CONFIG_HOME}/niri/config.kdl"
-    local niri_startup_cfg="${XDG_CONFIG_HOME}/niri/config.d/50-startup.kdl"
-    local niri_binds_cfg="${XDG_CONFIG_HOME}/niri/config.d/70-binds.kdl"
+    local niri_config="${INIR_NIRI_FILE}"
+    local niri_startup_cfg="$INIR_NIRI_DIR/config.d/50-startup.kdl"
+    local niri_binds_cfg="$INIR_NIRI_DIR/config.d/70-binds.kdl"
     if [[ -f "$niri_config" && -x "${XDG_BIN_HOME}/inir" ]]; then
         if niri_can_resolve_launcher_dir "$XDG_BIN_HOME"; then
-            inir_native_cli setup-config bindings "$XDG_CONFIG_HOME/niri" || tui_warn "Could not refresh Niri bindings"
+            inir_native_cli setup-config bindings "$INIR_NIRI_DIR" || tui_warn "Could not refresh Niri bindings"
         else
             tui_warn "Niri is still running without ${XDG_BIN_HOME} in PATH; preserving existing launcher paths until the next session"
         fi

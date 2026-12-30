@@ -241,17 +241,17 @@ case "${SKIP_NIRI}" in
     _niri_launcher=false
     kde_platform_theme_present && _niri_kde=true
     niri_can_resolve_launcher_dir "$XDG_BIN_HOME" && _niri_launcher=true
-    inir_native_cli setup-config niri "$REPO_ROOT" "$XDG_CONFIG_HOME/niri" "$INSTALLED_LISTFILE" "$INSTALL_FIRSTRUN" "$_niri_kde" "$_niri_launcher" "${OS_SPECIFIC_ID:-}" || _niri_rc=$?
+    inir_native_cli setup-config niri "$REPO_ROOT" "$INIR_NIRI_DIR" "$INSTALLED_LISTFILE" "$INSTALL_FIRSTRUN" "$_niri_kde" "$_niri_launcher" "${OS_SPECIFIC_ID:-}" || _niri_rc=$?
     if (( _niri_rc )); then
       return "$_niri_rc"
     fi
-    if [[ -f "$XDG_CONFIG_HOME/niri/config.kdl" ]]; then
+    if [[ -f "$INIR_NIRI_FILE" ]]; then
       # Materialize the cursor everywhere XWayland apps look. niri already exports
       # XCURSOR_* to the clients it spawns, but X11/Electron apps (Spotify, etc.)
       # that request the core X cursor resolve it through ~/.icons/default, which
       # otherwise inherits Adwaita and shows a different pointer. sync-cursor reads
       # the theme from the niri KDL, so it runs once that config is in place.
-      if INIR_SHELL="${INIR_SHELL:-$REPO_ROOT}" "$(prebuilt_accel_bin)" niri-config sync-cursor >/dev/null 2>&1; then
+      if INIR_SHELL="${INIR_SHELL:-$REPO_ROOT}" INIR_ACCEL="$(prebuilt_accel_bin)" "$REPO_ROOT/scripts/lib/accel-run" niri-config sync-cursor >/dev/null 2>&1; then
         log_success "Cursor theme synced for XWayland apps"
       else
         log_warning "Cursor theme not synced for XWayland apps (inir-accel missing or niri config unreadable)"
@@ -567,8 +567,8 @@ if ! command -v niri >/dev/null; then
   WARNINGS+=("Niri compositor not found in PATH")
 fi
 
-if [[ ! -f "${XDG_CONFIG_HOME}/niri/config.kdl" ]]; then
-  WARNINGS+=("Niri config not found at ~/.config/niri/config.kdl")
+if [[ ! -f "${INIR_NIRI_FILE}" ]]; then
+  WARNINGS+=("Niri config not found at $INIR_NIRI_FILE")
 fi
 
 if ! command -v qs >/dev/null; then
@@ -600,7 +600,7 @@ if ! ${quiet:-false}; then
   # Config files
   echo ""
   for _cfg_path \
-    in "${XDG_CONFIG_HOME}/niri/config.kdl:Niri config" \
+    in "${INIR_NIRI_FILE}:Niri config" \
        "${DOTS_CORE_CONFDIR}/config.json:iNiR config" \
        "${XDG_CONFIG_HOME}/matugen:Theming templates" \
        "${XDG_STATE_HOME}/quickshell/user/generated/colors.json:Theme colors"; do

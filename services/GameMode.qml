@@ -344,8 +344,8 @@ Singleton {
         }
     }
 
-    readonly property string niriConfigPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/config.kdl"
-    readonly property string niriAnimationsPath: niriConfigPath.slice(0, -"config.kdl".length) + "config.d/60-animations.kdl"
+    readonly property string niriConfigPath: Directories.niriConfig
+    readonly property string niriAnimationsPath: Directories.niriDir + "config.d/60-animations.kdl"
 
     function syncNiriAnimations(file: FileView): void {
         const before = file.text()

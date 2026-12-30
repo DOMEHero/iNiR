@@ -38,6 +38,11 @@ if [[ -z "${INIR_CLI_DELEGATED:-}" ]]; then
     for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
                /usr/local/lib/inir/inir /usr/lib/inir/inir; do
         [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
+        if [[ ${1:-} == bind && -n ${NIRI_CONFIG:-} ]]; then
+            source "$(dirname -- "$(readlink -f "$self")")/lib/config-path.sh"
+            INIR_BASH_LAUNCHER="$self" inir_with_niri_config "$cli" "$@"
+            exit $?
+        fi
         shopt -s execfail
         INIR_BASH_LAUNCHER="$self" exec "$cli" "$@" || true
         shopt -u execfail

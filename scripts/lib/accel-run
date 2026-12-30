@@ -4,4 +4,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/accel.sh"
 # the shell it belongs to: niri-config reads its defaults/ from there
 export INIR_SHELL="${INIR_SHELL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}"
 [[ -x "$INIR_ACCEL" ]] || { echo "inir-accel is missing. Run: inir update" >&2; exit 127; }
+if [[ ${1:-} == niri-config && -n ${NIRI_CONFIG:-} ]]; then
+    source "${BASH_SOURCE[0]%/*}/config-path.sh" || exit 1
+    inir_with_niri_config "$INIR_ACCEL" "$@"
+    exit $?
+fi
 exec "$INIR_ACCEL" "$@"

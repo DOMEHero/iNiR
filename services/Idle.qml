@@ -116,7 +116,7 @@ Singleton {
 
     function _restartSwayidle() {
         _stopSwayidle()
-        if (!inhibit) _startSwayidleDelayed.start()
+        _startSwayidleDelayed.start()
     }
 
     function _stopSwayidle() {
@@ -124,14 +124,7 @@ Singleton {
         swayidleProcess.running = false
     }
 
-    function _startSwayidle() {
-        if (inhibit) return
-
-        const cmd = ["swayidle", "-w"]
-        const lockBeforeSleep = Config.options?.idle?.lockBeforeSleep !== false
-        const launcher = "'" + StringUtils.shellSingleQuoteEscape(root.launcherPath) + "'"
-        const keyboard = "bash '" + StringUtils.shellSingleQuoteEscape(Directories.scriptsPath + "/lib/keyboard-backlight.sh") + "'"
-
+    function _appendTimeouts(cmd, lockBeforeSleep) {
         if (restTimeout > 0) {
             const inir = StringUtils.shellSingleQuoteEscape(root.launcherPath);
             cmd.push("timeout", restTimeout.toString(), `'${inir}' rest show`, "resume", `'${inir}' rest hide`)
@@ -160,6 +153,16 @@ Singleton {
         if (suspendTimeout > 0) {
             cmd.push("timeout", suspendTimeout.toString(), `'${StringUtils.shellSingleQuoteEscape(Directories.inir)}' __power suspend`)
         }
+    }
+
+    function _startSwayidle() {
+        const cmd = ["swayidle", "-w"]
+        const lockBeforeSleep = Config.options?.idle?.lockBeforeSleep !== false
+        const launcher = "'" + StringUtils.shellSingleQuoteEscape(root.launcherPath) + "'"
+        const keyboard = "bash '" + StringUtils.shellSingleQuoteEscape(Directories.scriptsPath + "/lib/keyboard-backlight.sh") + "'"
+
+        // Awake and game mode suppress idle timers, not locking on explicit sleep.
+        if (!inhibit) _appendTimeouts(cmd, lockBeforeSleep)
 
         // swayidle -w holds the sleep inhibitor until these commands return.
         const prepare = lockBeforeSleep ? launcher + " lock prepareSleep" : ""

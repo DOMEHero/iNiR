@@ -64,3 +64,29 @@ inir_write_package_stamp() {
     mkdir -p "${file%/*}" && inir_package_stamp "$1" > "$file"
 }
 
+
+# The prebuilt CLI and accelerator look for $XDG_CONFIG_HOME/niri/config.kdl.
+# Scope the alternate view to one command, never to the whole desktop.
+inir_with_niri_config() (
+    local config_home="$XDG_CONFIG_HOME" config="${NIRI_CONFIG:-}" dir view name
+    if [[ -z "$config" || "$config" == "$config_home/niri/config.kdl" ]]; then
+        "$@"
+        exit $?
+    fi
+    [[ $config == /* ]] || config="$PWD/$config"
+    view=$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/inir-niri.XXXXXXXX") || exit 1
+    trap 'rm -rf -- "$view"' EXIT
+    for name in inir illogical-impulse quickshell; do
+        ln -s -- "$config_home/$name" "$view/$name" || exit 1
+    done
+    dir=${config%/*}
+    if [[ ${config##*/} == config.kdl ]]; then
+        ln -s -- "$dir" "$view/niri" || exit 1
+    else
+        mkdir "$view/niri" || exit 1
+        ln -s -- "$config" "$view/niri/config.kdl" || exit 1
+        ln -s -- "$dir/config.d" "$view/niri/config.d" || exit 1
+    fi
+    export XDG_CONFIG_HOME="$view"
+    "$@"
+)

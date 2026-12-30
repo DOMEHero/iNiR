@@ -62,7 +62,8 @@ Singleton {
     readonly property string startupDir: {
         const config = Directories.configPath ?? ""
         if (!config) return ""
-        return `${config}/${root.toml ? "umbriel" : root.lua ? "hypr" : "niri"}/config.d`
+        if (!root.toml && !root.lua) return Directories.niriDir + "config.d"
+        return config + (root.toml ? "/umbriel" : "/hypr") + "/config.d"
     }
     readonly property string startupFilePath: startupDir.length === 0 ? ""
         : `${startupDir}/50-startup.${root.toml ? "toml" : root.lua ? "lua" : "kdl"}`

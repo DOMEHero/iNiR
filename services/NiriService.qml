@@ -614,7 +614,7 @@ Singleton {
         id: overviewHotCornersProcess
         environment: ({ INIR_SHELL: Directories.shellRootPath })
         command: [
-            Directories.accelPath,
+            Directories.niriAccel,
             "niri-config",
             "get-hot-corners"
         ]

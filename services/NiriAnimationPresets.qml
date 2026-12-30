@@ -18,8 +18,8 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property string accelRun: Directories.accelPath
-    readonly property string animationsFile: FileUtils.trimFileProtocol(`${Directories.config}/niri/config.d/60-animations.kdl`)
+    readonly property string accelRun: Directories.niriAccel
+    readonly property string animationsFile: Directories.niriDir + "config.d/60-animations.kdl"
     readonly property string userPresetsFile: FileUtils.trimFileProtocol(`${Directories.shellConfig}/niri-animation-presets.json`)
 
     property bool wanted: false

@@ -56,7 +56,7 @@ declare -A INIR_ONLY_PATHS=(
 # Format: path -> "description|app_command|critical_level"
 # critical_level: essential (user likely needs), optional (can remove), inir_default (iNiR created)
 declare -A SHARED_PATHS=(
-    ["${XDG_CONFIG_HOME}/niri/config.kdl"]="Niri compositor config|niri|essential"
+    ["${INIR_NIRI_FILE}"]="Niri compositor config|niri|essential"
     ["${XDG_CONFIG_HOME}/matugen"]="iNiR theming templates|python3|optional"
     ["${XDG_CONFIG_HOME}/fuzzel"]="Fuzzel launcher config|fuzzel|optional"
     ["${XDG_CONFIG_HOME}/Kvantum"]="Kvantum Qt theme|kvantummanager|optional"
@@ -150,7 +150,7 @@ has_other_niri_usage() {
 
 # Check if niri config has user customizations beyond iNiR defaults
 niri_config_has_user_customizations() {
-    local config="${XDG_CONFIG_HOME}/niri/config.kdl"
+    local config="${INIR_NIRI_FILE}"
     [[ ! -f "$config" ]] && return 1
     
     # Check for common user customizations

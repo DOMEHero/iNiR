@@ -48,7 +48,7 @@ Singleton {
     signal bindError(string message)
 
     // ── Script paths ──────────────────────────────────────────────────────
-    readonly property string accelRun: Directories.accelPath
+    readonly property string accelRun: Directories.niriAccel
 
     // Internal: pending key combos tracked for signal emission
     property string _pendingSetCombo: ""
@@ -313,7 +313,7 @@ Singleton {
     // ── Legacy keybind parser (cheatsheet) ───────────────────────────────
     Process {
         id: keybindParser
-        command: [Directories.accelPath, "niri-keybinds"]
+        command: [Directories.accelPath, "niri-keybinds", Directories.niriConfig]
 
         stdout: StdioCollector {
             id: keybindCollector
@@ -356,7 +356,7 @@ Singleton {
     Process {
         id: shippedBindsLoader
         command: [root.accelRun, "niri-config", "get-binds"]
-        environment: ({ XDG_CONFIG_HOME: Quickshell.shellPath("defaults") })
+        environment: ({ NIRI_CONFIG: "", XDG_CONFIG_HOME: Quickshell.shellPath("defaults") })
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.shippedBinds = JSON.parse(text)?.binds ?? [] } catch (e) {}
@@ -486,7 +486,7 @@ Singleton {
     // ── File watchers ─────────────────────────────────────────────────────
     FileView {
         id: configWatcher
-        path: CompositorService.niriNative ? Quickshell.env("HOME") + "/.config/niri/config.kdl" : ""
+        path: CompositorService.niriNative ? Directories.niriConfig : ""
         watchChanges: true
 
         onFileChanged: {
@@ -496,7 +496,7 @@ Singleton {
 
     FileView {
         id: bindsWatcher
-        path: CompositorService.niriNative ? Quickshell.env("HOME") + "/.config/niri/config.d/70-binds.kdl" : ""
+        path: CompositorService.niriNative ? Directories.niriDir + "config.d/70-binds.kdl" : ""
         watchChanges: true
 
         onFileChanged: reloadDebounce.restart()

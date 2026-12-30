@@ -18,7 +18,7 @@ import "UmbrielToml.js" as Toml
 Singleton {
     id: root
 
-    readonly property string accelRun: Directories.accelPath
+    readonly property string accelRun: Directories.niriAccel
     readonly property bool niri: CompositorService.niriNative
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property bool hyprland: CompositorService.isHyprland
@@ -1341,7 +1341,7 @@ Singleton {
         required property string section
         property bool shipped: false
         command: [root.accelRun, "niri-config", "get-" + reader.section]
-        environment: reader.shipped ? ({ XDG_CONFIG_HOME: Quickshell.shellPath("defaults"), INIR_SHELL: Directories.shellRootPath }) : ({ INIR_SHELL: Directories.shellRootPath })
+        environment: reader.shipped ? ({ NIRI_CONFIG: "", XDG_CONFIG_HOME: Quickshell.shellPath("defaults"), INIR_SHELL: Directories.shellRootPath }) : ({ INIR_SHELL: Directories.shellRootPath })
         stdout: StdioCollector {
             onStreamFinished: {
                 if (reader.shipped) {

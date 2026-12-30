@@ -115,7 +115,7 @@ Scope {
     }
 
     // ── Niri
-    readonly property string niriDir: `${Directories.configPath}/niri`
+
     // The person's file when the main config includes it (what `inir bind` writes too), else the main config.
     readonly property bool niriSplit: /^[ \t]*include[ \t]+(optional=true[ \t]+)?"config\.d\/90-user-extra\.kdl"/m.test(niriMain.text())
     readonly property string niriFile: root.niriSplit ? "config.d/90-user-extra.kdl" : "config.kdl"
@@ -180,7 +180,7 @@ Scope {
     function writeNiri(): void {
         const text = root.niriWant
         root.niriWant = ""
-        niriWriter.command = [Directories.accelPath, "niri-config", "replace-app-rules", root.niriFile, text]
+        niriWriter.command = [Directories.niriAccel, "niri-config", "replace-app-rules", root.niriFile, text]
         niriWriter.running = true
     }
     // The new file goes into a copy of the person's config first; only what `niri validate` accepts lands.
@@ -202,7 +202,7 @@ Scope {
     }
     FileView {
         id: niriMain
-        path: root.niri ? `${root.niriDir}/config.kdl` : ""
+        path: root.niri ? Directories.niriConfig : ""
         watchChanges: true
         printErrors: false
         onFileChanged: niriMain.reload()
@@ -214,7 +214,7 @@ Scope {
     }
     FileView {
         id: niriOwn
-        path: root.niri && root.niriSplit ? `${root.niriDir}/config.d/90-user-extra.kdl` : ""
+        path: root.niri && root.niriSplit ? Directories.niriDir + "config.d/90-user-extra.kdl" : ""
         watchChanges: true
         printErrors: false
         onFileChanged: niriOwn.reload()
